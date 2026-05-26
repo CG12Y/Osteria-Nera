@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osteria Nera — Fine Italian Dining</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0C0C0A;
+    --gold: #B8955A;
+    --gold-light: #D4AF7A;
+    --cream: #F2EDE4;
+    --cream-dark: #E0D8CC;
+    --mid: #4A4540;
+    --white: #FAFAF8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(184,149,90,0.5);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease, width 0.3s ease, height 0.3s ease;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(12,12,10,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--cream-dark);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-reserve {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    padding: 0.75rem 1.75rem;
+    text-decoration: none;
+    transition: background 0.3s ease;
+  }
+
+  .nav-reserve:hover { background: var(--gold-light); }
+
+  /* Hero */
+  .hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(184,149,90,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(184,149,90,0.04) 0%, transparent 50%);
+  }
+
+  .hero-line-left {
+    position: absolute;
+    left: 4rem;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(184,149,90,0.3), transparent);
+  }
+
+  .hero-line-right {
+    position: absolute;
+    right: 4rem;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(184,149,90,0.3), transparent);
+  }
+
+  .hero-content {
+    text-align: center;
+    z-index: 1;
+    animation: fadeUp 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 12vw, 10rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 1.2s 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hero-divider {
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    margin: 2rem auto;
+    opacity: 0;
+    animation: fadeUp 1s 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(184,149,90,0.4);
+    padding-bottom: 4px;
+    transition: color 0.3s, border-color 0.3s;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hero-cta:hover { color: var(--gold); border-color: var(--gold); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 1.5s ease forwards;
+  }
+
+  .scroll-hint span {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s 2s ease-in-out infinite;
+  }
+
+  /* Story section */
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 80vh;
+  }
+
+  .story-image {
+    background: #1A1812;
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+  }
+
+  .story-image-inner {
+    position: absolute;
+    inset: 3rem;
+    border: 1px solid rgba(184,149,90,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .story-placeholder {
+    text-align: center;
+    opacity: 0.3;
+  }
+
+  .story-placeholder-icon {
+    font-size: 4rem;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .story-content {
+    padding: 8rem 6rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+  }
+
+  .story-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+
+  .story-heading em { font-style: italic; color: var(--gold); }
+
+  .story-text {
+    font-size: 0.8rem;
+    line-height: 2;
+    color: var(--mid);
+    max-width: 420px;
+    margin-bottom: 3rem;
+  }
+
+  .gold-link {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(184,149,90,0.3);
+    padding-bottom: 3px;
+    transition: border-color 0.3s;
+  }
+  .gold-link:hover { border-color: var(--gold); }
+
+  /* Menu section */
+  .menu-section {
+    padding: 10rem 4rem;
+    position: relative;
+  }
+
+  .menu-header {
+    text-align: center;
+    margin-bottom: 6rem;
+  }
+
+  .menu-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 1rem;
+  }
+
+  .menu-title em { font-style: italic; color: var(--gold); }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(184,149,90,0.1);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .menu-item {
+    background: var(--black);
+    padding: 3rem 2.5rem;
+    transition: background 0.4s ease;
+  }
+
+  .menu-item:hover { background: #111109; }
+
+  .menu-course {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .menu-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .menu-desc {
+    font-size: 0.72rem;
+    line-height: 1.8;
+    color: var(--mid);
+    margin-bottom: 1.5rem;
+  }
+
+  .menu-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    font-weight: 300;
+  }
+
+  /* Experience */
+  .experience {
+    padding: 10rem 4rem;
+    background: #080806;
+    text-align: center;
+  }
+
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4rem;
+    max-width: 900px;
+    margin: 5rem auto 0;
+  }
+
+  .exp-item {}
+
+  .exp-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .exp-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mid);
+    line-height: 1.6;
+  }
+
+  /* Reserve */
+  .reserve {
+    padding: 10rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: center;
+  }
+
+  .reserve-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--cream);
+  }
+
+  .reserve-heading em { font-style: italic; color: var(--gold); }
+
+  .reserve-text {
+    font-size: 0.78rem;
+    line-height: 2;
+    color: var(--mid);
+    margin-top: 1.5rem;
+  }
+
+  .reserve-form { display: flex; flex-direction: column; gap: 1.25rem; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .form-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .form-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(184,149,90,0.25);
+    padding: 0.75rem 0;
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .form-input:focus { border-color: var(--gold); }
+  .form-input::placeholder { color: rgba(74,69,64,0.6); }
+
+  select.form-input option { background: var(--black); color: var(--cream); }
+
+  .submit-btn {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 1.25rem 2.5rem;
+    cursor: none;
+    margin-top: 1rem;
+    align-self: flex-start;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .submit-btn:hover { background: var(--gold); color: var(--black); }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid rgba(184,149,90,0.1);
+    padding: 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .footer-tagline {
+    font-size: 0.7rem;
+    color: var(--mid);
+    line-height: 1.8;
+  }
+
+  .footer-col-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    color: var(--mid);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--cream); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(184,149,90,0.08);
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 0.65rem;
+    color: rgba(74,69,64,0.5);
+    letter-spacing: 0.1em;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.22,1,0.36,1), transform 0.9s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#" class="nav-logo">Osteria Nera</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#reserve">Reserve</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#reserve" class="nav-reserve">Reserve a Table</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line-left"></div>
+  <div class="hero-line-right"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Milano · Est. 2019 · London</p>
+    <h1 class="hero-title">Osteria<br><em>Nera</em></h1>
+    <p class="hero-sub">Italian fine dining — Mayfair, London</p>
+    <div class="hero-divider"></div>
+    <a href="#reserve" class="hero-cta">Reserve your evening</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="story-image">
+    <div class="story-image-inner">
+      <div class="story-placeholder">
+        <span class="story-placeholder-icon">✦</span>
+        <p style="font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color: #4A4540;">Restaurant photography<br>goes here</p>
+      </div>
+    </div>
+  </div>
+  <div class="story-content">
+    <p class="section-label reveal">Our philosophy</p>
+    <h2 class="story-heading reveal reveal-delay-1">Where <em>tradition</em><br>meets intention</h2>
+    <p class="story-text reveal reveal-delay-2">
+      Osteria Nera was born from a single belief — that Italian cuisine deserves to be treated with the same reverence as the greatest French tables. Our kitchen sources exclusively from small Italian producers: aged Parmigiano from Emilia, hand-dived scallops from Sicily, white truffles from Alba in season.
+    </p>
+    <p class="story-text reveal reveal-delay-2" style="margin-top: -1.5rem;">
+      Chef Marco Ferrante spent twelve years in Lombardy before bringing his vision to London. Every dish carries a memory. Every plate, a place.
+    </p>
+    <a href="#" class="gold-link reveal reveal-delay-3">Read our story</a>
+  </div>
+</section>
+
+<section class="menu-section" id="menu">
+  <div class="menu-header">
+    <p class="section-label reveal">Seasonal tasting menu</p>
+    <h2 class="menu-title reveal reveal-delay-1">La <em>Cucina</em></h2>
+    <div style="width:40px; height:1px; background:var(--gold); margin: 1.5rem auto; opacity:0.4;"></div>
+    <p style="font-size:0.72rem; color:var(--mid); letter-spacing:0.1em;" class="reveal reveal-delay-2">Seven courses · £195 per person · Wine pairing available</p>
+  </div>
+
+  <div class="menu-grid">
+    <div class="menu-item reveal">
+      <p class="menu-course">Antipasto</p>
+      <p class="menu-name">Carpaccio di Manzo</p>
+      <p class="menu-desc">Wagyu beef, Parmigiano cream, black truffle oil, micro herbs, aged balsamic from Modena</p>
+      <p class="menu-price">£38</p>
+    </div>
+    <div class="menu-item reveal reveal-delay-1">
+      <p class="menu-course">Primo</p>
+      <p class="menu-name">Tagliolini al Tartufo</p>
+      <p class="menu-desc">Hand-rolled egg pasta, white truffle butter, 24-month Parmigiano, fresh Alba truffle shaved tableside</p>
+      <p class="menu-price">£62</p>
+    </div>
+    <div class="menu-item reveal reveal-delay-2">
+      <p class="menu-course">Secondo</p>
+      <p class="menu-name">Piccione alla Milanese</p>
+      <p class="menu-desc">Roasted Anjou pigeon, Barolo reduction, foie gras torchon, polenta di Bergamo, seasonal bitter leaves</p>
+      <p class="menu-price">£58</p>
+    </div>
+    <div class="menu-item reveal">
+      <p class="menu-course">Risotto</p>
+      <p class="menu-name">Risotto al Nero di Seppia</p>
+      <p class="menu-desc">Carnaroli rice, Sicilian cuttlefish ink, Adriatic prawns, saffron aioli, sea herbs</p>
+      <p class="menu-price">£44</p>
+    </div>
+    <div class="menu-item reveal reveal-delay-1">
+      <p class="menu-course">Pesce</p>
+      <p class="menu-name">Branzino in Crosta di Sale</p>
+      <p class="menu-desc">Whole sea bass baked in sea salt crust, Ligurian olive oil, caperberries, preserved lemon gremolata</p>
+      <p class="menu-price">£54</p>
+    </div>
+    <div class="menu-item reveal reveal-delay-2">
+      <p class="menu-course">Dolce</p>
+      <p class="menu-name">Tiramisù Classico</p>
+      <p class="menu-desc">Savoiardo biscuits, Illy espresso, Marsala mascarpone, Valrhona cocoa — assembled at the table</p>
+      <p class="menu-price">£22</p>
+    </div>
+  </div>
+</section>
+
+<section class="experience">
+  <p class="section-label reveal">In numbers</p>
+  <h2 class="menu-title reveal reveal-delay-1" style="font-size: clamp(2rem, 4vw, 3.5rem);">The <em>Osteria Nera</em> experience</h2>
+  <div class="exp-grid">
+    <div class="exp-item reveal">
+      <div class="exp-number">3</div>
+      <div class="exp-label">Michelin<br>Stars</div>
+    </div>
+    <div class="exp-item reveal reveal-delay-1">
+      <div class="exp-number">12</div>
+      <div class="exp-label">Tables<br>only</div>
+    </div>
+    <div class="exp-item reveal reveal-delay-2">
+      <div class="exp-number">400+</div>
+      <div class="exp-label">Italian wine<br>labels</div>
+    </div>
+    <div class="exp-item reveal reveal-delay-3">
+      <div class="exp-number">7</div>
+      <div class="exp-label">Course tasting<br>menu</div>
+    </div>
+  </div>
+</section>
+
+<section class="reserve" id="reserve">
+  <div>
+    <p class="section-label reveal">Reservations</p>
+    <h2 class="reserve-heading reveal reveal-delay-1">Reserve your<br><em>evening</em></h2>
+    <p class="reserve-text reveal reveal-delay-2">
+      We seat only twelve tables each evening, ensuring every guest receives our full attention. Reservations are recommended four to six weeks in advance. Private dining available for groups of six or more.
+    </p>
+    <p class="reserve-text reveal reveal-delay-2" style="margin-top:0;">
+      <strong style="color:var(--gold); font-weight:400;">+44 20 7946 0821</strong><br>
+      reservations@osterianera.co.uk
+    </p>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <form class="reserve-form" onsubmit="return false;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First name</label>
+          <input type="text" class="form-input" placeholder="Alessandro">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last name</label>
+          <input type="text" class="form-input" placeholder="Rossi">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input type="email" class="form-input" placeholder="your@email.com">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Guests</label>
+          <select class="form-input">
+            <option>2 guests</option>
+            <option>3 guests</option>
+            <option>4 guests</option>
+            <option>5 guests</option>
+            <option>6+ guests</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Special requests</label>
+        <input type="text" class="form-input" placeholder="Dietary requirements, occasions...">
+      </div>
+      <button class="submit-btn" type="submit">Request reservation</button>
+    </form>
+  </div>
+</section>
+
+<footer id="contact">
+  <div>
+    <div class="footer-brand">Osteria Nera</div>
+    <p class="footer-tagline">Italian fine dining in the heart of Mayfair. Where every evening is an occasion.</p>
+  </div>
+  <div>
+    <p class="footer-col-title">Visit us</p>
+    <ul class="footer-links">
+      <li><a href="#">12 Bruton Street, Mayfair</a></li>
+      <li><a href="#">London, W1J 6QA</a></li>
+      <li><a href="#">Tues – Sat: 18:30 – 23:00</a></li>
+      <li><a href="#">Sunday lunch: 12:00 – 15:30</a></li>
+    </ul>
+  </div>
+  <div>
+    <p class="footer-col-title">Navigate</p>
+    <ul class="footer-links">
+      <li><a href="#">Menu</a></li>
+      <li><a href="#">Private dining</a></li>
+      <li><a href="#">Wine cellar</a></li>
+      <li><a href="#">Gift vouchers</a></li>
+      <li><a href="#">Press</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="footer-bottom">
+  <p class="footer-copy">© 2025 Osteria Nera Ltd. All rights reserved.</p>
+  <p class="footer-copy">Mayfair, London</p>
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
